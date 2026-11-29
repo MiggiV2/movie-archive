@@ -18,10 +18,6 @@
 <header class="hdr">
 	<div class="row">
 		<a class="brand" href="/ui">
-			<span class="mark">
-				<svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke-width="2.4"><circle cx="24" cy="24" r="21"/></svg>
-				<span class="m">M</span>
-			</span>
 			<span class="txt">Movie Archive</span>
 		</a>
 		<nav class="nav">
@@ -30,9 +26,6 @@
 			<a href="/ui/admin/movies/new"><i class="bi bi-plus-circle"></i><span class="lbl">Add</span></a>
 			{/if}
 		</nav>
-		<button class="icon-toggle" type="button" id="themeToggle" aria-label="Toggle light / dark mode" title="Toggle light / dark mode">
-			<i class="bi bi-moon-stars moon"></i><i class="bi bi-sun sun"></i>
-		</button>
 		<details class="usermenu">
 			<summary>
 				<span class="av">{username.charAt(0)}</span><span class="uname">{username}</span>
@@ -43,6 +36,10 @@
 				<a href="/ui/audit"><i class="bi bi-clock-history"></i> Audit log</a>
 				{/if}
 				<a href="/ui/tokens"><i class="bi bi-key"></i> API tokens</a>
+				<button class="theme-item" type="button" id="themeToggle">
+					<span class="moon"><i class="bi bi-moon-stars"></i> Dark mode</span>
+					<span class="sun"><i class="bi bi-sun"></i> Light mode</span>
+				</button>
 				<div class="sep"></div>
 				<a class="danger" href="/ui/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
 			</div>

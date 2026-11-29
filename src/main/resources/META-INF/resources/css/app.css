@@ -125,9 +125,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0; }
 }
 .hdr .row { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; gap: 1rem; padding: .7rem 1.5rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--text); }
-.brand .mark { position: relative; width: 36px; height: 36px; display: grid; place-items: center; }
-.brand .mark svg { stroke: var(--brass); }
-.brand .mark .m { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 16px; color: var(--brass); line-height: 1; }
 .nav { margin-left: auto; display: flex; align-items: center; gap: .1rem; }
 .nav a { color: var(--muted); font-weight: 500; font-size: .96rem; padding: .5rem .85rem; border-radius: 10px; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
 .nav a:hover { color: var(--text); background: var(--hover-tint); }
@@ -141,20 +138,20 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0; }
 .usermenu .chev { transition: transform .15s; color: var(--muted-2); }
 .usermenu[open] .chev { transform: rotate(180deg); }
 .usermenu .menu { position: absolute; right: 0; top: calc(100% + .55rem); min-width: 210px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 48px -18px rgba(0,0,0,.45); padding: .4rem; z-index: 40; }
-.usermenu .menu a, .usermenu .menu .who { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border-radius: 9px; color: var(--text); font-size: .95rem; font-weight: 500; min-height: 44px; }
+.usermenu .menu a, .usermenu .menu .who, .usermenu .menu .theme-item span { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border-radius: 9px; color: var(--text); font-size: .95rem; font-weight: 500; min-height: 44px; }
 .usermenu .menu a:hover { background: var(--hover-tint); }
 .usermenu .menu a .bi, .usermenu .menu .who .bi { color: var(--muted-2); flex: none; }
 .usermenu .menu a.active, .usermenu .menu a.active .bi { color: var(--brass-700); }
 .usermenu .menu .sep { height: 1px; background: var(--border-soft); margin: .35rem .3rem; }
 .usermenu .menu a.danger, .usermenu .menu a.danger .bi { color: var(--bad); }
 
-/* ---- theme toggle (header icon button) ---- */
-.icon-toggle { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--brass-700); cursor: pointer; font-size: 1.15rem; transition: background .12s, color .12s, border-color .12s; }
-.icon-toggle:hover { background: var(--brass); color: var(--ink); border-color: transparent; }
-.icon-toggle .moon { display: block; }
-.icon-toggle .sun { display: none; }
-:root[data-theme="dark"] .icon-toggle .moon { display: none; }
-:root[data-theme="dark"] .icon-toggle .sun { display: block; }
+/* ---- theme toggle (user menu item) ---- */
+.usermenu .menu .theme-item { display: block; width: 100%; padding: 0; border: 0; border-radius: 9px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.usermenu .menu .theme-item:hover { background: var(--hover-tint); }
+.usermenu .menu .theme-item .bi { color: var(--muted-2); flex: none; }
+.usermenu .menu .theme-item .sun { display: none; }
+:root[data-theme="dark"] .usermenu .menu .theme-item .moon { display: none; }
+:root[data-theme="dark"] .usermenu .menu .theme-item .sun { display: flex; }
 
 /* ---- footer ---- */
 .app-footer { flex-shrink: 0; text-align: center; padding: 1rem; font-size: .85rem; border-top: 1px solid var(--border-soft); color: var(--muted); }
@@ -283,7 +280,6 @@ table.data td { padding: .85rem 1.1rem; }
     /* compact header: icons stay, text labels collapse to keep one row */
     .hdr .row { gap: .35rem; padding: .55rem .9rem; }
     .brand { font-size: 1.05rem; gap: .45rem; }
-    .brand .txt { display: none; }
     .nav { gap: 0; }
     .nav a { padding: .5rem .55rem; }
     .nav a .lbl { display: none; }
@@ -291,7 +287,6 @@ table.data td { padding: .85rem 1.1rem; }
     .usermenu { margin-left: .15rem; padding-left: .55rem; }
     .usermenu .uname { display: none; }
     .usermenu > summary { gap: .25rem; }
-    .icon-toggle { width: 42px; height: 42px; }
 
     h1 { font-size: 1.6rem; }
 
