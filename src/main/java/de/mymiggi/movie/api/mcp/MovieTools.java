@@ -97,7 +97,8 @@ public class MovieTools
 	}
 
 	@Tool(name = "create_movie", description = "Add a new movie to the archive (requires an ADMIN token). "
-		+ "Metadata is auto-enriched from IMDb; leave externalId empty to auto-detect.")
+		+ "Metadata (poster, genres, runtime, rating) is auto-enriched via TMDB; pass the IMDb id as externalId "
+		+ "for an exact match, or leave it empty to auto-detect by title and year.")
 	@RolesAllowed("${de.mymiggi.admin-role}")
 	@Transactional
 	public DetailedMovie createMovie(

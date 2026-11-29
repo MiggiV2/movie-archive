@@ -3,6 +3,7 @@ package de.mymiggi.movie.api.actions.admin;
 import de.mymiggi.movie.api.entity.DetailedMovie;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
+import de.mymiggi.movie.api.entity.metadata.Title;
 import de.mymiggi.movie.api.service.MetaDataService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.InjectMock;
@@ -13,7 +14,12 @@ import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @QuarkusTest
 class UpdateMovieActionTest
@@ -72,6 +78,59 @@ class UpdateMovieActionTest
 		assertEquals(2024, result.getYear());
 		assertEquals("Oppenheimer Orig", result.getOriginalName());
 		
+		QuarkusTransaction.setRollbackOnly();
+	}
+
+	@Test
+	@Transactional
+	void testUpdateEnrichesPlaceholderMetadataWithSameExternalId()
+	{
+		// given
+		MovieEntity entity = new MovieEntity(2019, "Placeholder Movie", null, null, "BD");
+		entity.persist();
+		MovieMetaData placeholder = new MovieMetaData();
+		placeholder.setImdbId("tt1833116");
+		placeholder.setMovieEntity(entity);
+		placeholder.persist();
+		Title title = new Title();
+		title.id = "tt1833116";
+		title.startYear = 2019;
+		title.runtimeSeconds = 6780;
+		title.genres = List.of("Thriller");
+		when(metaDataService.getMetaDataById("tt1833116")).thenReturn(Optional.of(title));
+		DetailedMovie update = new DetailedMovie(entity, new MovieMetaData());
+		update.setExternalId("tt1833116");
+
+		// when
+		DetailedMovie result = updateMovieAction.run(update);
+
+		// then
+		assertEquals("tt1833116", result.getExternalId());
+		assertEquals(List.of("Thriller"), result.getGenres());
+		assertEquals(6780, result.getRuntime());
+
+		QuarkusTransaction.setRollbackOnly();
+	}
+
+	@Test
+	@Transactional
+	void testUpdateKeepsExternalIdWhenEnrichmentFails()
+	{
+		// given
+		MovieEntity entity = new MovieEntity(2020, "Unenriched Movie", null, null, "BD");
+		entity.persist();
+		when(metaDataService.getMetaDataById(any())).thenReturn(Optional.empty());
+		DetailedMovie update = new DetailedMovie(entity, new MovieMetaData());
+		update.setExternalId("tt9894470");
+
+		// when
+		DetailedMovie result = updateMovieAction.run(update);
+
+		// then
+		assertEquals("tt9894470", result.getExternalId());
+		MovieMetaData stored = MovieMetaData.<MovieMetaData>find("movieEntity", entity).firstResult();
+		assertEquals("tt9894470", stored.getImdbId());
+
 		QuarkusTransaction.setRollbackOnly();
 	}
 }

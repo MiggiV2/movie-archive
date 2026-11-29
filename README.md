@@ -54,6 +54,21 @@ In production the IdP enforces PKCE and the app runs behind a TLS-terminating
 reverse proxy. The `%prod` profile enables PKCE and proxy-forwarding headers
 automatically — no extra configuration is needed beyond `CLIENT_ID`/`CLIENT_SECRET`.
 
+### Metadata enrichment (TMDB)
+
+Poster, genres, runtime, and rating are fetched from [TMDB](https://www.themoviedb.org/)
+(`https://api.themoviedb.org/3/`, see `TmdbClient` and `MetaDataService`). Set the TMDB
+"API Read Access Token" (v4, sent as a Bearer token) via:
+
+`DE_MYMIGGI_TMDB_API_TOKEN` (property `de.mymiggi.tmdb.api-token`)
+
+The token is optional: without it the app still starts and movies are saved, but enrichment
+fails and is logged.
+
+- With an IMDb id: TMDB `/find/{imdbId}?external_source=imdb_id`, then `/movie/{id}` (language `en-US`, so genres stay English).
+- Without an id: TMDB `/search/movie` by title and year (falls back to title only).
+- If enrichment fails, the given IMDb id is still stored. Calling `update_movie` (or the update endpoint) again with the same IMDb id re-fetches the metadata.
+
 ## Containers (production)
 
 ```
@@ -146,7 +161,7 @@ In development (`%dev` profile) the `/mcp` endpoint permits unauthenticated acce
 | `list_genres` | No | List all distinct genres in the archive (the IMDb genres shown in the UI), e.g. Thriller, Drama. Use for genre/mood recommendations. |
 | `find_movies_by_genre` | No | Find movies of a given genre name, case-insensitive (e.g. "thriller"). Returns id, title, year. |
 | `get_movie` | No | Full detail for a single movie by id; returns a not-found message for unknown ids. |
-| `create_movie` | Yes | Add a movie — metadata auto-enriched from IMDb; audit-logged. |
+| `create_movie` | Yes | Add a movie — metadata auto-enriched via TMDB (IMDb id optional; auto-detected by title/year); audit-logged. |
 | `update_movie` | Yes | Update an existing movie by id; audit-logged. |
 
 ### Authorization behavior

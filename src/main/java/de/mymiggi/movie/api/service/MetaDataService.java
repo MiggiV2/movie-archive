@@ -2,8 +2,10 @@ package de.mymiggi.movie.api.service;
 
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
-import de.mymiggi.movie.api.entity.metadata.MetaDataResponse;
 import de.mymiggi.movie.api.entity.metadata.Title;
+import de.mymiggi.movie.api.entity.tmdb.TmdbFindResponse;
+import de.mymiggi.movie.api.entity.tmdb.TmdbMovieSummary;
+import de.mymiggi.movie.api.entity.tmdb.TmdbSearchResponse;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.Startup;
@@ -13,14 +15,20 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Optional;
 
 @ApplicationScoped
 public class MetaDataService
 {
 	private static final Logger log = LoggerFactory.getLogger(MetaDataService.class);
+	private static final String SEARCH_LANGUAGE = "de-DE";
+	// English keeps genre names consistent with the IMDb genres already stored in the archive.
+	private static final String DETAILS_LANGUAGE = "en-US";
+	private static final String IMDB_SOURCE = "imdb_id";
+
 	@RestClient
-	MetaDataClient metaDataClient;
+	TmdbClient tmdbClient;
 
 	@Startup
 	void fillMetaData()
@@ -46,8 +54,7 @@ public class MetaDataService
 				{
 					throw new RuntimeException(e);
 				}
-				System.out.print(".");
-				metaData = getMetaData(movieEntity, true);
+				metaData = getMetaData(movieEntity);
 				try
 				{
 					QuarkusTransaction.begin();
@@ -64,37 +71,60 @@ public class MetaDataService
 
 	public Optional<MovieMetaData> getMetaData(MovieEntity movie)
 	{
-		return getMetaData(movie, true);
-	}
-
-	public Optional<MovieMetaData> getMetaData(MovieEntity movie, boolean forceSimpleSearch)
-	{
-		MetaDataResponse metaDataResponse = forceSimpleSearch ? null : metaDataClient.advancedSearch(movie.name, movie.year, movie.year + 1);
-		boolean isEmpty = metaDataResponse == null || metaDataResponse.titles == null;
-		if (isEmpty)
-		{
-			metaDataResponse = metaDataClient.search(movie.name, 1);
-		}
-		isEmpty = metaDataResponse.titles == null;
-		if (isEmpty)
-		{
-			return Optional.empty();
-		}
-		MovieMetaData metaData = new MovieMetaData(metaDataResponse.titles.getFirst());
-		metaData.setMovieEntity(movie);
-		return Optional.of(metaData);
-	}
-
-	public Optional<Title> getMetaDataById(String id)
-	{
 		try
 		{
-			return Optional.of(this.metaDataClient.getById(id));
+			return firstMovie(searchByTitle(movie))
+				.map(summary -> tmdbClient.movie(summary.id(), DETAILS_LANGUAGE))
+				.map(TmdbTitleMapper::toTitle)
+				.map(title -> withMovie(new MovieMetaData(title), movie));
 		}
 		catch (Exception e)
 		{
-			log.error("Failed to get meta data by id {}", id, e);
+			log.error("Failed to search meta data for movie '{}'", movie.name, e);
 			return Optional.empty();
 		}
+	}
+
+	public Optional<Title> getMetaDataById(String imdbId)
+	{
+		try
+		{
+			TmdbFindResponse found = tmdbClient.find(imdbId, IMDB_SOURCE);
+			return firstMovie(found == null ? null : found.movieResults())
+				.map(summary -> tmdbClient.movie(summary.id(), DETAILS_LANGUAGE))
+				.map(TmdbTitleMapper::toTitle);
+		}
+		catch (Exception e)
+		{
+			log.error("Failed to get meta data by id {}", imdbId, e);
+			return Optional.empty();
+		}
+	}
+
+	private List<TmdbMovieSummary> searchByTitle(MovieEntity movie)
+	{
+		Integer year = movie.year == 0 ? null : movie.year;
+		List<TmdbMovieSummary> results = results(tmdbClient.searchMovie(movie.name, year, SEARCH_LANGUAGE));
+		if (results.isEmpty() && year != null)
+		{
+			results = results(tmdbClient.searchMovie(movie.name, null, SEARCH_LANGUAGE));
+		}
+		return results;
+	}
+
+	private static List<TmdbMovieSummary> results(TmdbSearchResponse response)
+	{
+		return response == null || response.results() == null ? List.of() : response.results();
+	}
+
+	private static Optional<TmdbMovieSummary> firstMovie(List<TmdbMovieSummary> movies)
+	{
+		return movies == null ? Optional.empty() : movies.stream().findFirst();
+	}
+
+	private static MovieMetaData withMovie(MovieMetaData metaData, MovieEntity movie)
+	{
+		metaData.setMovieEntity(movie);
+		return metaData;
 	}
 }

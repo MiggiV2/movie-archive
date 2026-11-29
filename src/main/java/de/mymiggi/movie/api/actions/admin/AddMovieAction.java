@@ -41,16 +41,21 @@ public class AddMovieAction extends AbstractAuditLogAction
 		String firstLetter = String.valueOf(movieEntity.name.charAt(0));
 		movieEntity.uuid = firstLetter + MovieEntity.startWith(firstLetter).size();
 		movieEntity.persist();
-		Optional<MovieMetaData> response = fetchMetaData(detailedMovie, movieEntity);
-		if (response.isPresent())
+		MovieMetaData movieMetaData = fetchMetaData(detailedMovie, movieEntity).orElseGet(() -> placeholder(detailedMovie.getExternalId()));
+		if (movieMetaData.getImdbId() != null)
 		{
-			MovieMetaData movieMetaData = response.get();
 			movieMetaData.setMovieEntity(movieEntity);
 			movieMetaData.persist();
-			detailedMovie = new DetailedMovie(movieEntity, movieMetaData);
 		}
 		new SaveAuditLogAction().run(identity.getPrincipal().getName(), this, String.format("Added movie '%s'", movieEntity.name), movieEntity);
-		return detailedMovie;
+		return new DetailedMovie(movieEntity, movieMetaData);
+	}
+
+	private static MovieMetaData placeholder(String externalId)
+	{
+		MovieMetaData metaData = new MovieMetaData();
+		metaData.setImdbId(externalId == null || externalId.isBlank() ? null : externalId);
+		return metaData;
 	}
 
 	private boolean checkMovie(MovieEntity movieEntity)
@@ -65,14 +70,11 @@ public class AddMovieAction extends AbstractAuditLogAction
 
 	private Optional<MovieMetaData> fetchMetaData(DetailedMovie detailedMovie, MovieEntity movieEntity)
 	{
-		// Get external ID if not provided
 		if (detailedMovie.getExternalId() == null || detailedMovie.getExternalId().isBlank())
 		{
-			Optional<MovieMetaData> metaData = metaDataService.getMetaData(movieEntity);
-			metaData.ifPresent(movieMetaData -> detailedMovie.setExternalId(movieMetaData.getImdbId()));
+			return metaDataService.getMetaData(movieEntity);
 		}
-		// Fetch FULL metadata by ID
-		log.info("Fetched meta data for movie '{}'", detailedMovie.getExternalId());
+		log.info("Fetching meta data for movie '{}'", detailedMovie.getExternalId());
 		Optional<Title> title = metaDataService.getMetaDataById(detailedMovie.getExternalId());
 		return title.map(MovieMetaData::new);
 	}

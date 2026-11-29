@@ -6,7 +6,6 @@ import de.mymiggi.movie.api.entity.AuditLogType;
 import de.mymiggi.movie.api.entity.DetailedMovie;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
-import de.mymiggi.movie.api.entity.metadata.Title;
 import de.mymiggi.movie.api.service.MetaDataService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -52,32 +51,36 @@ public class UpdateMovieAction extends AbstractAuditLogAction
 
 	private MovieMetaData updateMetadata(DetailedMovie detailedMovie, MovieEntity movieEntity)
 	{
-		if (detailedMovie.getExternalId() == null || detailedMovie.getExternalId().isEmpty())
-		{
-			return new MovieMetaData();
-		}
 		Optional<MovieMetaData> meta = MovieMetaData.find("movieEntity", movieEntity).firstResultOptional();
+		String externalId = detailedMovie.getExternalId();
+		if (externalId == null || externalId.isBlank())
+		{
+			return meta.orElseGet(MovieMetaData::new);
+		}
 		if (meta.isPresent())
 		{
 			MovieMetaData movieMetaData = meta.get();
-			if (movieMetaData.getImdbId().equals(detailedMovie.getExternalId()))
+			if (Objects.equals(movieMetaData.getImdbId(), externalId) && isEnriched(movieMetaData))
 			{
 				return movieMetaData;
 			}
 			movieMetaData.delete();
 			MovieMetaData.flush();
 		}
-		return persistNewData(detailedMovie, movieEntity);
+		return persistNewData(externalId, movieEntity);
 	}
 
-	private MovieMetaData persistNewData(DetailedMovie detailedMovie, MovieEntity movieEntity)
+	private static boolean isEnriched(MovieMetaData metaData)
 	{
-		Optional<Title> metaData = metaDataService.getMetaDataById(detailedMovie.getExternalId());
-		if (metaData.isEmpty())
-		{
-			return new MovieMetaData();
-		}
-		MovieMetaData fetchData = new MovieMetaData(metaData.get());
+		return metaData.getGenres() != null || metaData.getPrimaryImage() != null;
+	}
+
+	private MovieMetaData persistNewData(String externalId, MovieEntity movieEntity)
+	{
+		MovieMetaData fetchData = metaDataService.getMetaDataById(externalId)
+			.map(MovieMetaData::new)
+			.orElseGet(MovieMetaData::new);
+		fetchData.setImdbId(externalId);
 		fetchData.setMovieEntity(movieEntity);
 		fetchData.persist();
 		return fetchData;
