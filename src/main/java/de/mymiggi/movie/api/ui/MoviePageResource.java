@@ -60,7 +60,7 @@ public class MoviePageResource
 		long totalPages = Math.ceilDiv(MovieEntity.count(), defaultPage.Size());
 		boolean hasNext = (page + 1) < totalPages;
 		return Templates.list(movies, page, page + 1, page - 1, page + 1, hasNext, sort, desc, !desc,
-			session.isAdmin(), session.getUsername());
+			session.isAdmin(), session.getDisplayName());
 	}
 
 	@GET

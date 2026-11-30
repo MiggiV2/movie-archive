@@ -29,6 +29,6 @@ public class HomePageResource
 	@Produces(MediaType.TEXT_HTML)
 	public TemplateInstance home()
 	{
-		return Templates.home(MovieEntity.count(), owner, session.isAdmin(), session.getUsername());
+		return Templates.home(MovieEntity.count(), owner, session.isAdmin(), session.getDisplayName());
 	}
 }

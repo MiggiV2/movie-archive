@@ -1,10 +1,13 @@
 package de.mymiggi.movie.api.ui;
 
+import io.quarkus.oidc.UserInfo;
 import io.quarkus.runtime.LaunchMode;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import java.util.Optional;
 
 /**
  * Per-request helper exposing auth state to the Qute UI resources.
@@ -14,6 +17,9 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @RequestScoped
 public class UiSession
 {
+	private static final String USERINFO_ATTRIBUTE = "userinfo";
+	private static final String DISPLAY_NAME_CLAIM = "name";
+
 	@Inject
 	SecurityIdentity identity;
 
@@ -36,5 +42,19 @@ public class UiSession
 			return LaunchMode.current().isDevOrTest() ? "Dev" : "Guest";
 		}
 		return identity.getPrincipal().getName();
+	}
+
+	public String getDisplayName()
+	{
+		return displayNameClaim().orElse(getUsername());
+	}
+
+	private Optional<String> displayNameClaim()
+	{
+		if (identity.getAttribute(USERINFO_ATTRIBUTE) instanceof UserInfo userInfo)
+		{
+			return Optional.ofNullable(userInfo.getString(DISPLAY_NAME_CLAIM)).filter(name -> !name.isBlank());
+		}
+		return Optional.empty();
 	}
 }

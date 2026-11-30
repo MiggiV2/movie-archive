@@ -37,6 +37,6 @@ public class AuditPageResource
 		long totalPages = getAuditLogAction.run();
 		boolean hasNext = (page + 1) < totalPages;
 		return Templates.audit(entries, page + 1, page - 1, page + 1, page > 0, hasNext,
-			session.isAdmin(), session.getUsername());
+			session.isAdmin(), session.getDisplayName());
 	}
 }

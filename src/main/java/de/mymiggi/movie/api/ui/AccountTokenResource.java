@@ -49,7 +49,7 @@ public class AccountTokenResource
 	@Produces(MediaType.TEXT_HTML)
 	public TemplateInstance list()
 	{
-		return Templates.tokens(listTokensAction.run(principal()), null, session.isAdmin(), session.getUsername());
+		return Templates.tokens(listTokensAction.run(principal()), null, session.isAdmin(), session.getDisplayName());
 	}
 
 	@POST
@@ -58,7 +58,7 @@ public class AccountTokenResource
 	public TemplateInstance create(@RestForm String name)
 	{
 		TokenSecretView created = createTokenAction.run(principal(), currentRole(), new CreateTokenRequest(name));
-		return Templates.tokens(listTokensAction.run(principal()), created, session.isAdmin(), session.getUsername());
+		return Templates.tokens(listTokensAction.run(principal()), created, session.isAdmin(), session.getDisplayName());
 	}
 
 	@DELETE

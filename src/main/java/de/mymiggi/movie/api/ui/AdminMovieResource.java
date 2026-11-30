@@ -45,7 +45,7 @@ public class AdminMovieResource
 	@Produces(MediaType.TEXT_HTML)
 	public TemplateInstance newForm()
 	{
-		return Templates.form(new DetailedMovie(), true, session.isAdmin(), session.getUsername());
+		return Templates.form(new DetailedMovie(), true, session.isAdmin(), session.getDisplayName());
 	}
 
 	@GET
@@ -53,7 +53,7 @@ public class AdminMovieResource
 	@Produces(MediaType.TEXT_HTML)
 	public TemplateInstance editForm(@PathParam("id") long id)
 	{
-		return Templates.form(getMovieByIDAction.run(id), false, session.isAdmin(), session.getUsername());
+		return Templates.form(getMovieByIDAction.run(id), false, session.isAdmin(), session.getDisplayName());
 	}
 
 	@POST
