@@ -14,7 +14,7 @@
 						{/if}
 					</div>
 				</div>
-				<button type="button" class="btn btn-ghost icon-btn" aria-label="Close"
+				<button type="button" class="btn btn-ghost icon-btn" aria-label="{msg:detailClose}"
 						onclick="document.getElementById('modal-root').innerHTML=''">
 					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
 				</button>
@@ -32,15 +32,15 @@
 				{/if}
 
 				<dl class="detail-dl">
-					{#if movie.type}<dt class="eyebrow">Type</dt><dd>{movie.type}</dd>{/if}
-					{#if movie.originalName}<dt class="eyebrow">Original</dt><dd>{movie.originalName}</dd>{/if}
-					{#if movie.block}<dt class="eyebrow">Shelf</dt><dd>{movie.block}</dd>{/if}
+					{#if movie.type}<dt class="eyebrow">{msg:detailType}</dt><dd>{movie.type}</dd>{/if}
+					{#if movie.originalName}<dt class="eyebrow">{msg:detailOriginal}</dt><dd>{movie.originalName}</dd>{/if}
+					{#if movie.block}<dt class="eyebrow">{msg:detailShelf}</dt><dd>{movie.block}</dd>{/if}
 				</dl>
 
-				<p class="eyebrow" style="margin:0 0 .8rem">Watch &amp; read</p>
+				<p class="eyebrow" style="margin:0 0 .8rem">{msg:detailWatchRead}</p>
 				<div style="display:flex;gap:.7rem;flex-wrap:wrap">
 					<a class="btn btn-primary" href="https://www.youtube.com/results?search_query={movie.title} trailer" target="_blank" rel="noopener">
-						<i class="bi bi-youtube"></i> Watch trailer
+						<i class="bi bi-youtube"></i> {msg:detailWatchTrailer}
 					</a>
 					{#if movie.wikiUrl}
 					<a class="btn btn-ghost" href="{movie.wikiUrl}" target="_blank" rel="noopener">
@@ -51,13 +51,13 @@
 
 				{#if isAdmin}
 				<hr style="margin:2rem 0 1.6rem">
-				<p class="eyebrow" style="margin:0 0 .8rem">Admin</p>
+				<p class="eyebrow" style="margin:0 0 .8rem">{msg:detailAdmin}</p>
 				<div style="display:flex;gap:.7rem;flex-wrap:wrap">
-					<a class="btn btn-secondary" href="/ui/admin/movies/{movie.id}/edit"><i class="bi bi-pencil"></i> Edit</a>
+					<a class="btn btn-secondary" href="/ui/admin/movies/{movie.id}/edit"><i class="bi bi-pencil"></i> {msg:detailEdit}</a>
 					<button class="btn btn-danger"
 							hx-delete="/ui/admin/movies/{movie.id}"
-							hx-confirm="Delete '{movie.title}'? This cannot be undone.">
-						<i class="bi bi-trash"></i> Delete
+							hx-confirm="{msg:detailDeleteConfirm(movie.title)}">
+						<i class="bi bi-trash"></i> {msg:detailDelete}
 					</button>
 				</div>
 				{/if}

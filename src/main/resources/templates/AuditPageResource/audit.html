@@ -1,23 +1,23 @@
 {#include base}
-{#title}Audit log — Movie Archive{/title}
+{#title}{msg:auditTitle} — Movie Archive{/title}
 
 <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1.4rem">
-	<h1 style="font-size:2rem">Audit log</h1>
-	<span class="muted">Changes made by users</span>
+	<h1 style="font-size:2rem">{msg:auditTitle}</h1>
+	<span class="muted">{msg:auditSubtitle}</span>
 </div>
 
 {#if entries.isEmpty}
-	<p class="muted" style="text-align:center;margin:3rem 0">No audit entries.</p>
+	<p class="muted" style="text-align:center;margin:3rem 0">{msg:auditEmpty}</p>
 {#else}
 <div class="card table-card">
 	<div class="table-scroll">
 		<table class="data">
 			<thead>
 				<tr>
-					<th>When</th>
-					<th>Action</th>
-					<th>User</th>
-					<th>Detail</th>
+					<th>{msg:auditColWhen}</th>
+					<th>{msg:auditColAction}</th>
+					<th>{msg:auditColUser}</th>
+					<th>{msg:auditColDetail}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -35,9 +35,9 @@
 </div>
 
 <nav style="display:flex;justify-content:space-between;align-items:center;margin:2rem 0">
-	<a class="btn btn-ghost {#if !hasPrev}disabled{/if}" href="/ui/audit?page={prevPage}">‹ Prev</a>
-	<span class="muted tnum">Page {displayPage}</span>
-	<a class="btn btn-ghost {#if !hasNext}disabled{/if}" href="/ui/audit?page={nextPage}">Next ›</a>
+	<a class="btn btn-ghost {#if !hasPrev}disabled{/if}" href="/ui/audit?page={prevPage}">{msg:pagePrev}</a>
+	<span class="muted tnum">{msg:pageLabel(displayPage)}</span>
+	<a class="btn btn-ghost {#if !hasNext}disabled{/if}" href="/ui/audit?page={nextPage}">{msg:pageNext}</a>
 </nav>
 {/if}
 {/include}

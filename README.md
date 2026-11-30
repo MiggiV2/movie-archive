@@ -8,6 +8,7 @@ Movie Archive is a web app to manage a personal Blu-ray collection. It stores me
 - Add, update, and search movies with metadata, ratings, and tags
 - Tag-based browsing and detailed movie view
 - Server-side UI at `/ui` (Qute templates + htmx, "Collector's Cinema" theme with light/dark toggle)
+- UI in English and German, picked automatically from the browser language (`Accept-Language`); texts live in `AppMessages` (English) and `messages/msg_de.properties` (German)
 - CSV export of the collection
 - Admin audit log for changes
 - OIDC authentication (Keycloak-compatible)

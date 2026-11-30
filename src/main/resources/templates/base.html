@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="{msg:lang}" data-theme="light">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,9 +21,9 @@
 			<span class="txt">Movie Archive</span>
 		</a>
 		<nav class="nav">
-			<a href="/ui/movies"><i class="bi bi-collection"></i><span class="lbl">Browse</span></a>
+			<a href="/ui/movies"><i class="bi bi-collection"></i><span class="lbl">{msg:navBrowse}</span></a>
 			{#if isAdmin}
-			<a href="/ui/admin/movies/new"><i class="bi bi-plus-circle"></i><span class="lbl">Add</span></a>
+			<a href="/ui/admin/movies/new"><i class="bi bi-plus-circle"></i><span class="lbl">{msg:navAdd}</span></a>
 			{/if}
 		</nav>
 		<details class="usermenu">
@@ -33,15 +33,15 @@
 			</summary>
 			<div class="menu">
 				{#if isAdmin}
-				<a href="/ui/audit"><i class="bi bi-clock-history"></i> Audit log</a>
+				<a href="/ui/audit"><i class="bi bi-clock-history"></i> {msg:menuAuditLog}</a>
 				{/if}
-				<a href="/ui/tokens"><i class="bi bi-key"></i> API tokens</a>
+				<a href="/ui/tokens"><i class="bi bi-key"></i> {msg:menuApiTokens}</a>
 				<button class="theme-item" type="button" id="themeToggle">
-					<span class="moon"><i class="bi bi-moon-stars"></i> Dark mode</span>
-					<span class="sun"><i class="bi bi-sun"></i> Light mode</span>
+					<span class="moon"><i class="bi bi-moon-stars"></i> {msg:menuDarkMode}</span>
+					<span class="sun"><i class="bi bi-sun"></i> {msg:menuLightMode}</span>
 				</button>
 				<div class="sep"></div>
-				<a class="danger" href="/ui/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+				<a class="danger" href="/ui/logout"><i class="bi bi-box-arrow-right"></i> {msg:menuLogout}</a>
 			</div>
 		</details>
 	</div>
@@ -55,7 +55,7 @@
 <div id="modal-root"></div>
 
 <footer class="app-footer">
-	Movie Archive &middot; built with Quarkus Qute
+	Movie Archive &middot; {msg:footerBuiltWith}
 </footer>
 
 <script>

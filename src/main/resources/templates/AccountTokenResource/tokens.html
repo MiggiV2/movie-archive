@@ -1,20 +1,20 @@
 {#include base}
-{#title}API tokens — Movie Archive{/title}
+{#title}{msg:tokensTitle} — Movie Archive{/title}
 
 <div style="display:flex;align-items:baseline;gap:.9rem;flex-wrap:wrap;margin:.6rem 0 1.4rem">
-	<h1 style="font-size:2rem"><i class="bi bi-key"></i> API tokens</h1>
-	<span class="muted">Personal access tokens for the API</span>
+	<h1 style="font-size:2rem"><i class="bi bi-key"></i> {msg:tokensTitle}</h1>
+	<span class="muted">{msg:tokensSubtitle}</span>
 </div>
 
 {#if created}
 <div class="card" style="padding:1.2rem 1.3rem;margin-bottom:1.4rem;border-color:var(--ok-bd);background:var(--ok-bg)">
-	<p style="font-weight:700;margin:0 0 .4rem"><i class="bi bi-check-lg"></i> Token "{created.name}" created</p>
-	<p class="muted" style="margin:0 0 .8rem">Copy your secret now — it is shown only once and cannot be retrieved again.</p>
+	<p style="font-weight:700;margin:0 0 .4rem"><i class="bi bi-check-lg"></i> {msg:tokensCreated(created.name)}</p>
+	<p class="muted" style="margin:0 0 .8rem">{msg:tokensCopyNow}</p>
 	<div class="input-group">
 		<input id="new-secret" class="input tnum" readonly value="{created.secret}">
 		<button class="btn btn-ghost" type="button"
 				onclick="navigator.clipboard.writeText(document.getElementById('new-secret').value)">
-			<i class="bi bi-clipboard"></i> Copy
+			<i class="bi bi-clipboard"></i> {msg:tokensCopy}
 		</button>
 	</div>
 </div>
@@ -22,24 +22,24 @@
 
 <div class="card" style="padding:1.5rem 1.6rem 1.7rem">
 	<form method="post" action="/ui/tokens" style="margin-bottom:1.6rem">
-		<label class="label" for="t-name" style="margin-bottom:.4rem">New token name</label>
+		<label class="label" for="t-name" style="margin-bottom:.4rem">{msg:tokensNewName}</label>
 		<div class="input-group">
-			<input class="input" id="t-name" name="name" required placeholder="e.g. laptop-script">
-			<button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> Create</button>
+			<input class="input" id="t-name" name="name" required placeholder="{msg:tokensNamePlaceholder}">
+			<button class="btn btn-primary" type="submit"><i class="bi bi-plus-circle"></i> {msg:tokensCreate}</button>
 		</div>
 	</form>
 
 	{#if tokens.isEmpty()}
-	<p class="muted">You have no API tokens yet.</p>
+	<p class="muted">{msg:tokensEmpty}</p>
 	{#else}
 	<div class="table-scroll">
 		<table class="data">
 			<thead>
 				<tr>
-					<th>Name</th>
-					<th>Role</th>
-					<th>Created</th>
-					<th>Last used</th>
+					<th>{msg:tokensColName}</th>
+					<th>{msg:tokensColRole}</th>
+					<th>{msg:tokensColCreated}</th>
+					<th>{msg:tokensColLastUsed}</th>
 					<th></th>
 				</tr>
 			</thead>
@@ -53,8 +53,8 @@
 					<td style="text-align:right">
 						<button class="btn btn-danger btn-sm"
 								hx-delete="/ui/tokens/{token.id}"
-								hx-confirm="Revoke token '{token.name}'? This cannot be undone.">
-							<i class="bi bi-trash"></i> Revoke
+								hx-confirm="{msg:tokensRevokeConfirm(token.name)}">
+							<i class="bi bi-trash"></i> {msg:tokensRevoke}
 						</button>
 					</td>
 				</tr>
