@@ -4,7 +4,6 @@ import de.mymiggi.movie.api.entity.MoviePreview;
 import de.mymiggi.movie.api.entity.config.DefaultPage;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 
@@ -23,16 +22,12 @@ public class GetSortedMoviesAction
 
 	public List<MoviePreview> previewsByYear(int page, boolean desc, DefaultPage defaultPage)
 	{
-		return runByYear(page, desc, defaultPage).stream()
-			.map(GetMoviesAction::enrichMovie)
-			.toList();
+		return GetMoviesAction.enrichMovies(runByYear(page, desc, defaultPage));
 	}
 
 	public List<MoviePreview> previewsByName(int page, boolean desc, DefaultPage defaultPage)
 	{
-		return runByName(page, desc, defaultPage).stream()
-			.map(GetMoviesAction::enrichMovie)
-			.toList();
+		return GetMoviesAction.enrichMovies(runByName(page, desc, defaultPage));
 	}
 
 	public List<MovieEntity> runByYear(int page, boolean desc, DefaultPage defaultPage)
@@ -49,8 +44,7 @@ public class GetSortedMoviesAction
 
 	private List<MovieEntity> run(PanacheQuery<MovieEntity> movieArchive, int page, DefaultPage defaultPage)
 	{
-		movieArchive.page(Page.ofSize(defaultPage.Size()));
-		if (movieArchive.pageCount() <= page || page < 0)
+		if (page < 0)
 		{
 			return new ArrayList<>();
 		}

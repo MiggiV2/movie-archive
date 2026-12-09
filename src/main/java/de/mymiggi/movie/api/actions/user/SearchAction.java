@@ -17,9 +17,7 @@ public class SearchAction
 		{
 			throw new BadRequestException("You need a search query!");
 		}
-		return search(query).stream()
-			.map(GetMoviesAction::enrichMovie)
-			.toList();
+		return GetMoviesAction.enrichMovies(search(query));
 	}
 
 	private List<MovieEntity> search(String query)

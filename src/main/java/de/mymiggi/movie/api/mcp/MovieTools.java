@@ -79,7 +79,7 @@ public class MovieTools
 				+ "WHERE EXISTS (SELECT 1 FROM unnest(md.genres) gg WHERE lower(gg) = lower(?1)) ORDER BY m.name", MovieEntity.class)
 			.setParameter(1, genre)
 			.getResultList();
-		return movies.stream().map(GetMoviesAction::enrichMovie).toList();
+		return GetMoviesAction.enrichMovies(movies);
 	}
 
 	@Tool(name = "get_movie", description = "Get the full detail (metadata, tags, etc.) for a single movie by id.")

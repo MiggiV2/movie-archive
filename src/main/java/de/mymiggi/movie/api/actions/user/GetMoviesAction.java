@@ -10,14 +10,25 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class GetMoviesAction
 {
-	public static MoviePreview enrichMovie(MovieEntity movieEntity)
+	public static List<MoviePreview> enrichMovies(List<MovieEntity> movies)
 	{
-		PanacheQuery<MovieMetaData> movieMetaData = MovieMetaData.find("movieEntity", movieEntity);
-		return new MoviePreview(movieEntity, movieMetaData.firstResultOptional());
+		if (movies.isEmpty())
+		{
+			return List.of();
+		}
+		Map<Long, MovieMetaData> metaDataByMovieId = MovieMetaData.<MovieMetaData>list("movieEntity in ?1", movies).stream()
+			.collect(Collectors.toMap(m -> m.getMovieEntity().id, Function.identity(), (first, second) -> first));
+		return movies.stream()
+			.map(movie -> new MoviePreview(movie, Optional.ofNullable(metaDataByMovieId.get(movie.id))))
+			.toList();
 	}
 
 	public List<MovieEntity> run(int page, DefaultPage defaultPage)
