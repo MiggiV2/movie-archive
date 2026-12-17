@@ -56,6 +56,17 @@ public class MetaDataServiceTest
 	}
 
 	@Test
+	void getMetaDataByIdFallsBackToTvSeries()
+	{
+		Optional<Title> title = metaDataService.getMetaDataById(MockTmdbClient.MOCK_TV_IMDB_ID);
+
+		assertTrue(title.isPresent());
+		assertEquals(MockTmdbClient.MOCK_TV_IMDB_ID, title.get().id);
+		assertEquals("Mock Series", title.get().primaryTitle);
+		assertEquals("https://image.tmdb.org/t/p/w500" + MockTmdbClient.MOCK_TV_POSTER_PATH, title.get().primaryImage.url);
+	}
+
+	@Test
 	void getMetaDataByIdReturnsEmptyForUnknownImdbId()
 	{
 		assertTrue(metaDataService.getMetaDataById(MockTmdbClient.UNKNOWN_IMDB_ID).isEmpty());

@@ -3,6 +3,7 @@ package de.mymiggi.movie.api.service;
 import de.mymiggi.movie.api.entity.tmdb.TmdbFindResponse;
 import de.mymiggi.movie.api.entity.tmdb.TmdbMovieDetails;
 import de.mymiggi.movie.api.entity.tmdb.TmdbSearchResponse;
+import de.mymiggi.movie.api.entity.tmdb.TmdbTvDetails;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -26,6 +27,10 @@ public interface TmdbClient
 	@GET
 	@Path("movie/{id}")
 	TmdbMovieDetails movie(@PathParam("id") long id, @QueryParam("language") String language);
+
+	@GET
+	@Path("tv/{id}")
+	TmdbTvDetails tv(@PathParam("id") long id, @QueryParam("language") String language);
 
 	default String bearerToken()
 	{

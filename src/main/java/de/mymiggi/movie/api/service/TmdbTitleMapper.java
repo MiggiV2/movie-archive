@@ -5,6 +5,7 @@ import de.mymiggi.movie.api.entity.metadata.Rating;
 import de.mymiggi.movie.api.entity.metadata.Title;
 import de.mymiggi.movie.api.entity.tmdb.TmdbGenre;
 import de.mymiggi.movie.api.entity.tmdb.TmdbMovieDetails;
+import de.mymiggi.movie.api.entity.tmdb.TmdbTvDetails;
 
 import java.util.List;
 
@@ -26,10 +27,35 @@ public final class TmdbTitleMapper
 		title.startYear = releaseYear(details.releaseDate());
 		title.runtimeSeconds = details.runtime() == null ? 0 : details.runtime() * 60;
 		title.genres = details.genres() == null ? List.of() : details.genres().stream().map(TmdbGenre::name).toList();
-		title.rating = rating(details);
+		title.rating = rating(details.voteAverage(), details.voteCount());
 		title.primaryImage = poster(details.posterPath());
 		title.plot = details.overview();
 		return title;
+	}
+
+	public static Title toTitle(TmdbTvDetails details, String imdbId)
+	{
+		Title title = new Title();
+		title.id = imdbId;
+		title.type = "tvSeries";
+		title.primaryTitle = details.name();
+		title.originalTitle = details.originalName();
+		title.startYear = releaseYear(details.firstAirDate());
+		title.runtimeSeconds = episodeRuntimeSeconds(details.episodeRunTime());
+		title.genres = details.genres() == null ? List.of() : details.genres().stream().map(TmdbGenre::name).toList();
+		title.rating = rating(details.voteAverage(), details.voteCount());
+		title.primaryImage = poster(details.posterPath());
+		title.plot = details.overview();
+		return title;
+	}
+
+	private static int episodeRuntimeSeconds(List<Integer> episodeRunTime)
+	{
+		if (episodeRunTime == null || episodeRunTime.isEmpty() || episodeRunTime.getFirst() == null)
+		{
+			return 0;
+		}
+		return episodeRunTime.getFirst() * 60;
 	}
 
 	private static int releaseYear(String releaseDate)
@@ -41,11 +67,11 @@ public final class TmdbTitleMapper
 		return Integer.parseInt(releaseDate.substring(0, 4));
 	}
 
-	private static Rating rating(TmdbMovieDetails details)
+	private static Rating rating(Double voteAverage, Long voteCount)
 	{
 		Rating rating = new Rating();
-		rating.aggregateRating = details.voteAverage() == null ? 0 : details.voteAverage();
-		rating.voteCount = details.voteCount() == null ? 0 : details.voteCount();
+		rating.aggregateRating = voteAverage == null ? 0 : voteAverage;
+		rating.voteCount = voteCount == null ? 0 : voteCount;
 		return rating;
 	}
 

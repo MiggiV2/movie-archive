@@ -5,6 +5,7 @@ import de.mymiggi.movie.api.entity.tmdb.TmdbGenre;
 import de.mymiggi.movie.api.entity.tmdb.TmdbMovieDetails;
 import de.mymiggi.movie.api.entity.tmdb.TmdbMovieSummary;
 import de.mymiggi.movie.api.entity.tmdb.TmdbSearchResponse;
+import de.mymiggi.movie.api.entity.tmdb.TmdbTvDetails;
 import io.quarkus.test.Mock;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ProcessingException;
@@ -23,15 +24,22 @@ public class MockTmdbClient implements TmdbClient
 	public static final long MOCK_TMDB_ID = 42L;
 	public static final int MOCK_YEAR = 2020;
 	public static final String MOCK_POSTER_PATH = "/mockPoster.jpg";
+	public static final String MOCK_TV_IMDB_ID = "tt0000002";
+	public static final long MOCK_TMDB_TV_ID = 43L;
+	public static final String MOCK_TV_POSTER_PATH = "/mockTvPoster.jpg";
 
 	@Override
 	public TmdbFindResponse find(String externalId, String externalSource)
 	{
 		if (UNKNOWN_IMDB_ID.equals(externalId))
 		{
-			return new TmdbFindResponse(List.of());
+			return new TmdbFindResponse(List.of(), List.of());
 		}
-		return new TmdbFindResponse(List.of(new TmdbMovieSummary(MOCK_TMDB_ID)));
+		if (MOCK_TV_IMDB_ID.equals(externalId))
+		{
+			return new TmdbFindResponse(List.of(), List.of(new TmdbMovieSummary(MOCK_TMDB_TV_ID)));
+		}
+		return new TmdbFindResponse(List.of(new TmdbMovieSummary(MOCK_TMDB_ID)), List.of());
 	}
 
 	@Override
@@ -49,5 +57,12 @@ public class MockTmdbClient implements TmdbClient
 	{
 		return new TmdbMovieDetails(id, MOCK_IMDB_ID, "Mock Movie", "Mock Movie", MOCK_YEAR + "-05-01", 100,
 			List.of(new TmdbGenre(18, "Drama")), 7.4, 1200L, MOCK_POSTER_PATH, "A mock plot.");
+	}
+
+	@Override
+	public TmdbTvDetails tv(long id, String language)
+	{
+		return new TmdbTvDetails(id, "Mock Series", "Mock Series", "2022-05-05", List.of(50),
+			List.of(new TmdbGenre(10765, "Sci-Fi & Fantasy")), 8.1, 900L, MOCK_TV_POSTER_PATH, "A mock series plot.");
 	}
 }

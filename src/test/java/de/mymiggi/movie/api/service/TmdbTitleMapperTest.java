@@ -3,6 +3,7 @@ package de.mymiggi.movie.api.service;
 import de.mymiggi.movie.api.entity.metadata.Title;
 import de.mymiggi.movie.api.entity.tmdb.TmdbGenre;
 import de.mymiggi.movie.api.entity.tmdb.TmdbMovieDetails;
+import de.mymiggi.movie.api.entity.tmdb.TmdbTvDetails;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -47,5 +48,41 @@ class TmdbTitleMapperTest
 		assertEquals(List.of(), title.genres);
 		assertEquals(0, title.rating.aggregateRating);
 		assertNull(title.primaryImage);
+	}
+
+	@Test
+	void mapsTmdbTvDetailsToTitle()
+	{
+		// given
+		TmdbTvDetails details = new TmdbTvDetails(103516, "Star Trek: Strange New Worlds", "Star Trek: Strange New Worlds", "2022-05-05",
+			List.of(52), List.of(new TmdbGenre(10765, "Sci-Fi & Fantasy")), 8.1, 1300L, "/snw.jpg", "plot");
+
+		// when
+		Title title = TmdbTitleMapper.toTitle(details, "tt12327578");
+
+		// then
+		assertEquals("tt12327578", title.id);
+		assertEquals("tvSeries", title.type);
+		assertEquals("Star Trek: Strange New Worlds", title.primaryTitle);
+		assertEquals(2022, title.startYear);
+		assertEquals(52 * 60, title.runtimeSeconds);
+		assertEquals(List.of("Sci-Fi & Fantasy"), title.genres);
+		assertEquals(8.1, title.rating.aggregateRating);
+		assertEquals("https://image.tmdb.org/t/p/w500/snw.jpg", title.primaryImage.url);
+	}
+
+	@Test
+	void toleratesTvSeriesWithoutEpisodeRuntime()
+	{
+		// given
+		TmdbTvDetails details = new TmdbTvDetails(1, "Series", null, null, List.of(), null, null, null, null, null);
+
+		// when
+		Title title = TmdbTitleMapper.toTitle(details, "tt0000002");
+
+		// then
+		assertEquals(0, title.startYear);
+		assertEquals(0, title.runtimeSeconds);
+		assertEquals(List.of(), title.genres);
 	}
 }

@@ -90,9 +90,16 @@ public class MetaDataService
 		try
 		{
 			TmdbFindResponse found = tmdbClient.find(imdbId, IMDB_SOURCE);
-			return firstMovie(found == null ? null : found.movieResults())
+			if (found == null)
+			{
+				return Optional.empty();
+			}
+			return firstMovie(found.movieResults())
 				.map(summary -> tmdbClient.movie(summary.id(), DETAILS_LANGUAGE))
-				.map(TmdbTitleMapper::toTitle);
+				.map(TmdbTitleMapper::toTitle)
+				.or(() -> firstMovie(found.tvResults())
+					.map(summary -> tmdbClient.tv(summary.id(), DETAILS_LANGUAGE))
+					.map(details -> TmdbTitleMapper.toTitle(details, imdbId)));
 		}
 		catch (Exception e)
 		{

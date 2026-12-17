@@ -66,7 +66,7 @@ Poster, genres, runtime, and rating are fetched from [TMDB](https://www.themovie
 The token is optional: without it the app still starts and movies are saved, but enrichment
 fails and is logged.
 
-- With an IMDb id: TMDB `/find/{imdbId}?external_source=imdb_id`, then `/movie/{id}` (language `en-US`, so genres stay English).
+- With an IMDb id: TMDB `/find/{imdbId}?external_source=imdb_id`, then `/movie/{id}` (language `en-US`, so genres stay English). If the id belongs to a TV series (e.g. a season box set), it falls back to `/tv/{id}`; the runtime is then the episode runtime.
 - Without an id: TMDB `/search/movie` by title and year (falls back to title only).
 - If enrichment fails, the given IMDb id is still stored. Calling `update_movie` (or the update endpoint) again with the same IMDb id re-fetches the metadata.
 
