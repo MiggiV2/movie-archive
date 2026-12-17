@@ -1,7 +1,6 @@
 package de.mymiggi.movie.api.mcp;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import de.mymiggi.movie.api.actions.admin.AddMovieAction;
 import de.mymiggi.movie.api.actions.admin.UpdateMovieAction;
 import de.mymiggi.movie.api.actions.user.GetMovieByIDAction;
@@ -20,6 +19,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
+import tools.jackson.core.JacksonException;
 
 import java.util.List;
 
@@ -151,7 +151,7 @@ public class MovieTools
 		{
 			return objectMapper.writeValueAsString(movie);
 		}
-		catch (JsonProcessingException e)
+		catch (JacksonException e)
 		{
 			throw new IllegalStateException("Failed to serialize movie", e);
 		}

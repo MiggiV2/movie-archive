@@ -1,5 +1,6 @@
 package de.mymiggi.movie.api.entity.db;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import de.mymiggi.movie.api.entity.metadata.Title;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
@@ -33,7 +34,7 @@ public class MovieMetaData extends PanacheEntityBase
 		this.rating = title.rating == null ? 0 : title.rating.aggregateRating;
 	}
 
-	// Used by jackson
+	@JsonCreator
 	public MovieMetaData()
 	{
 	}

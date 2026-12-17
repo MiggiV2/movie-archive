@@ -16,7 +16,7 @@ Movie Archive is a web app to manage a personal Blu-ray collection. It stores me
 - Personal API tokens for non-interactive clients (scripts, automation, MCP)
 
 ## Tech stack
-- Quarkus 3 (Java 21), REST, Flyway, PostgreSQL
+- Quarkus 4 (Java 25), REST, Flyway, PostgreSQL
 - Qute templates + htmx for the UI (self-contained CSS design system, no CSS framework)
 - OIDC (Keycloak)
 - Docker (Quarkus Dockerfiles)

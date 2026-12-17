@@ -1,5 +1,6 @@
 package de.mymiggi.movie.api.entity;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
 
@@ -20,7 +21,7 @@ public class MoviePreview
 		this.image = movieMetaData.map(MovieMetaData::getPrimaryImage).orElse(null);
 	}
 
-	// Used by jackson
+	@JsonCreator
 	public MoviePreview()
 	{
 	}

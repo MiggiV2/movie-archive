@@ -1,5 +1,6 @@
 package de.mymiggi.movie.api.entity;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
 
@@ -10,7 +11,7 @@ public class DetailedMovie
 	private MovieEntity movie;
 	private MovieMetaData movieMetaData;
 
-	// Used by Jackson
+	@JsonCreator
 	public DetailedMovie()
 	{
 		this.movie = new MovieEntity();
