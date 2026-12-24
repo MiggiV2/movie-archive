@@ -168,7 +168,7 @@ In development (`%dev` profile) the `/mcp` endpoint permits unauthenticated acce
 |------|:--------------------:|-------------|
 | `search_movies` | No | Free-text search across movie titles — returns id, title, year. Useful for recommendations or counting matches. |
 | `list_genres` | No | List all distinct genres in the archive (the IMDb genres shown in the UI), e.g. Thriller, Drama. Use for genre/mood recommendations. |
-| `find_movies_by_genre` | No | Find movies of a given genre name, case-insensitive (e.g. "thriller"). Returns id, title, year. |
+| `find_movies_by_genre` | No | Find movies of a given genre. Ignores case, spaces and punctuation and understands common synonyms and German names (e.g. "SciFi", "Science Fiction", "Komödie", see `GenreMatcher`). Returns id, title, year. |
 | `get_movie` | No | Full detail for a single movie by id, including the shelf location (`block`); returns a not-found message for unknown ids. |
 | `create_movie` | Yes | Add a movie — metadata auto-enriched via TMDB (IMDb id optional; auto-detected by title/year); audit-logged. |
 | `update_movie` | Yes | Update an existing movie by id; audit-logged. |

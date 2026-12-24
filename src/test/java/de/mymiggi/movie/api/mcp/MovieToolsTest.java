@@ -13,10 +13,16 @@ import io.vertx.core.MultiMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +35,9 @@ class MovieToolsTest
 {
 	private static final String TEST_GENRE = "McpTestGenre";
 	private static final String TEST_MOVIE = "Genre Test Movie";
+	private static final List<String> ARCHIVE_GENRES = List.of("Action", "Adventure", "Animation", "Biography", "Comedy", "Crime",
+		"Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Music", "Musical", "Mystery", "Romance", "Sci-Fi", "Short",
+		"Sport", "Thriller", "War", "Western");
 
 	private String userSecret;
 	private String adminSecret;
@@ -44,13 +53,24 @@ class MovieToolsTest
 		new ApiTokenEntity("admin-tok", TokenSecrets.hash(adminSecret), "boss", TokenRole.ADMIN).persist();
 
 		// Deterministic movie + metadata carrying a known genre for the genre tools.
-		MovieEntity movie = new MovieEntity(2019, TEST_MOVIE, "BlockX", "https://example.test", "BD");
+		persistMovie(TEST_MOVIE, TEST_GENRE);
+		ARCHIVE_GENRES.forEach(genre -> persistMovie(movieOf(genre), genre));
+		QuarkusTransaction.commit();
+	}
+
+	private static void persistMovie(String name, String genre)
+	{
+		MovieEntity movie = new MovieEntity(2019, name, "BlockX", "https://example.test", "BD");
 		movie.persist();
 		MovieMetaData meta = new MovieMetaData();
-		meta.setGenres(List.of(TEST_GENRE));
+		meta.setGenres(List.of(genre));
 		meta.setMovieEntity(movie);
 		meta.persist();
-		QuarkusTransaction.commit();
+	}
+
+	private static String movieOf(String genre)
+	{
+		return TEST_MOVIE + " [" + genre + "]";
 	}
 
 	@AfterEach
@@ -58,7 +78,7 @@ class MovieToolsTest
 	{
 		QuarkusTransaction.begin();
 		ApiTokenEntity.deleteAll();
-		for (MovieEntity movie : MovieEntity.<MovieEntity>list("name", TEST_MOVIE))
+		for (MovieEntity movie : MovieEntity.<MovieEntity>list("name like ?1", TEST_MOVIE + "%"))
 		{
 			MovieMetaData.delete("movieEntity", movie);
 			movie.delete();
@@ -154,5 +174,98 @@ class MovieToolsTest
 			.toolsCall("find_movies_by_genre", Map.of("genre", "mcptestgenre"),
 				response -> assertTrue(response.firstContent().asText().text().contains(TEST_MOVIE)))
 			.thenAssertResults();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary", "Drama", "Family",
+		"Fantasy", "History", "Horror", "Music", "Musical", "Mystery", "Romance", "Sci-Fi", "Short", "Sport", "Thriller", "War",
+		"Western"})
+	void findMoviesByGenreKeepsArchiveGenresDistinct(String genre)
+	{
+		assertFindsOnlySeededMovieOf(genre, genre);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"scifi", "SciFi", "sci fi", "SCI-FI", " Sci-Fi ", "sci.fi", "Sci\u2011Fi"})
+	void findMoviesByGenreIgnoresCaseWhitespaceAndPunctuation(String genre)
+	{
+		assertFindsOnlySeededMovieOf("Sci-Fi", genre);
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+		"Actionfilme, Action",
+		"Abenteuer, Adventure",
+		"Abenteuerfilm, Adventure",
+		"Zeichentrick, Animation",
+		"Trickfilm, Animation",
+		"Animationsfilm, Animation",
+		"Biografie, Biography",
+		"Biographie, Biography",
+		"Biopic, Biography",
+		"Komödie, Comedy",
+		"Komo\u0308die, Comedy",
+		"KOMÖDIE, Comedy",
+		"Komoedie, Comedy",
+		"Komödien, Comedy",
+		"Krimi, Crime",
+		"Krimis, Crime",
+		"Kriminalfilm, Crime",
+		"Doku, Documentary",
+		"Dokus, Documentary",
+		"Dokumentation, Documentary",
+		"Dokumentarfilm, Documentary",
+		"Dramen, Drama",
+		"Familie, Family",
+		"Familienfilm, Family",
+		"Geschichte, History",
+		"Historie, History",
+		"Historienfilm, History",
+		"Horrorfilm, Horror",
+		"Gruselfilm, Horror",
+		"Musik, Music",
+		"Musicals, Musical",
+		"Liebe, Romance",
+		"Liebesfilm, Romance",
+		"Romantik, Romance",
+		"Romanze, Romance",
+		"Science Fiction, Sci-Fi",
+		"Science-Fiction, Sci-Fi",
+		"Science-Fiction-Filme, Sci-Fi",
+		"Kurzfilm, Short",
+		"Sports, Sport",
+		"Krieg, War",
+		"Kriegsfilm, War"
+	})
+	void findMoviesByGenreUnderstandsSynonymsAndGermanNames(String synonym, String genre)
+	{
+		assertFindsOnlySeededMovieOf(genre, synonym);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"Kochsendung", "Sci", "Dram", "Musi", "Film", "", "-"})
+	void findMoviesByUnknownGenreReturnsNothing(String genre)
+	{
+		assertEquals(List.of(), findByGenre(genre));
+	}
+
+	private void assertFindsOnlySeededMovieOf(String expectedGenre, String requestedGenre)
+	{
+		List<String> seededMovies = findByGenre(requestedGenre).stream().filter(movie -> movie.contains(TEST_MOVIE)).toList();
+		assertEquals(1, seededMovies.size(), "Seeded movies found for '" + requestedGenre + "': " + seededMovies);
+		assertTrue(seededMovies.getFirst().contains(movieOf(expectedGenre)), seededMovies.getFirst());
+	}
+
+	private List<String> findByGenre(String genre)
+	{
+		List<String> movies = new ArrayList<>();
+		connect(userSecret).when()
+			.toolsCall("find_movies_by_genre", Map.of("genre", genre),
+				response -> {
+					assertFalse(response.isError());
+					response.content().forEach(content -> movies.add(content.asText().text()));
+				})
+			.thenAssertResults();
+		return movies;
 	}
 }

@@ -69,16 +69,23 @@ public class MovieTools
 			.getResultList();
 	}
 
-	@Tool(name = "find_movies_by_genre", description = "Find movies of a given genre (case-insensitive), e.g. 'thriller'. "
+	@Tool(name = "find_movies_by_genre", description = "Find movies of a given genre, e.g. 'thriller'. "
+		+ "Spelling is tolerant: case, spaces and hyphens are ignored, and common synonyms and German names work "
+		+ "(e.g. 'SciFi', 'Science Fiction', 'Komödie', 'Krimi'). "
 		+ "Returns movies with id, title and year. Use list_genres to discover available genres.")
 	@SuppressWarnings("unchecked")
 	public List<MoviePreview> findMoviesByGenre(
-		@ToolArg(description = "A genre name, e.g. 'Thriller' (case-insensitive)") String genre)
+		@ToolArg(description = "A single genre name in English or German, e.g. 'Thriller', 'Sci-Fi' or 'Komödie'") String genre)
 	{
+		List<String> matchingGenres = GenreMatcher.matching(genre, listGenres());
+		if (matchingGenres.isEmpty())
+		{
+			return List.of();
+		}
 		List<MovieEntity> movies = entityManager
 			.createNativeQuery("SELECT m.* FROM movieentity m JOIN moviemetadata md ON md.movieentity_id = m.id "
-				+ "WHERE EXISTS (SELECT 1 FROM unnest(md.genres) gg WHERE lower(gg) = lower(?1)) ORDER BY m.name", MovieEntity.class)
-			.setParameter(1, genre)
+				+ "WHERE EXISTS (SELECT 1 FROM unnest(md.genres) gg WHERE gg IN (?1)) ORDER BY m.name", MovieEntity.class)
+			.setParameter(1, matchingGenres)
 			.getResultList();
 		return GetMoviesAction.enrichMovies(movies);
 	}
