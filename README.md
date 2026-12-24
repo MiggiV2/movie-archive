@@ -68,6 +68,7 @@ fails and is logged.
 
 - With an IMDb id: TMDB `/find/{imdbId}?external_source=imdb_id`, then `/movie/{id}` (language `en-US`, so genres stay English). If the id belongs to a TV series (e.g. a season box set), it falls back to `/tv/{id}`; the runtime is then the episode runtime.
 - Without an id: TMDB `/search/movie` by title and year (falls back to title only).
+- TMDB genre names are normalized to the IMDb-style names used in the archive (`Science Fiction` → `Sci-Fi`, `Sci-Fi & Fantasy` → `Sci-Fi` + `Fantasy`, `Action & Adventure` → `Action` + `Adventure`, see `TmdbTitleMapper`); other names are stored unchanged.
 - If enrichment fails, the given IMDb id is still stored. Calling `update_movie` (or the update endpoint) again with the same IMDb id re-fetches the metadata.
 
 ## Containers (production)
@@ -161,7 +162,7 @@ In development (`%dev` profile) the `/mcp` endpoint permits unauthenticated acce
 | `search_movies` | No | Free-text search across movie titles — returns id, title, year. Useful for recommendations or counting matches. |
 | `list_genres` | No | List all distinct genres in the archive (the IMDb genres shown in the UI), e.g. Thriller, Drama. Use for genre/mood recommendations. |
 | `find_movies_by_genre` | No | Find movies of a given genre name, case-insensitive (e.g. "thriller"). Returns id, title, year. |
-| `get_movie` | No | Full detail for a single movie by id; returns a not-found message for unknown ids. |
+| `get_movie` | No | Full detail for a single movie by id, including the shelf location (`block`); returns a not-found message for unknown ids. |
 | `create_movie` | Yes | Add a movie — metadata auto-enriched via TMDB (IMDb id optional; auto-detected by title/year); audit-logged. |
 | `update_movie` | Yes | Update an existing movie by id; audit-logged. |
 

@@ -8,10 +8,16 @@ import de.mymiggi.movie.api.entity.tmdb.TmdbMovieDetails;
 import de.mymiggi.movie.api.entity.tmdb.TmdbTvDetails;
 
 import java.util.List;
+import java.util.Map;
 
 public final class TmdbTitleMapper
 {
 	private static final String POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
+
+	private static final Map<String, List<String>> ARCHIVE_GENRES_BY_TMDB_NAME = Map.of(
+		"Science Fiction", List.of("Sci-Fi"),
+		"Sci-Fi & Fantasy", List.of("Sci-Fi", "Fantasy"),
+		"Action & Adventure", List.of("Action", "Adventure"));
 
 	private TmdbTitleMapper()
 	{
@@ -26,7 +32,7 @@ public final class TmdbTitleMapper
 		title.originalTitle = details.originalTitle();
 		title.startYear = releaseYear(details.releaseDate());
 		title.runtimeSeconds = details.runtime() == null ? 0 : details.runtime() * 60;
-		title.genres = details.genres() == null ? List.of() : details.genres().stream().map(TmdbGenre::name).toList();
+		title.genres = archiveGenres(details.genres());
 		title.rating = rating(details.voteAverage(), details.voteCount());
 		title.primaryImage = poster(details.posterPath());
 		title.plot = details.overview();
@@ -42,11 +48,24 @@ public final class TmdbTitleMapper
 		title.originalTitle = details.originalName();
 		title.startYear = releaseYear(details.firstAirDate());
 		title.runtimeSeconds = episodeRuntimeSeconds(details.episodeRunTime());
-		title.genres = details.genres() == null ? List.of() : details.genres().stream().map(TmdbGenre::name).toList();
+		title.genres = archiveGenres(details.genres());
 		title.rating = rating(details.voteAverage(), details.voteCount());
 		title.primaryImage = poster(details.posterPath());
 		title.plot = details.overview();
 		return title;
+	}
+
+	private static List<String> archiveGenres(List<TmdbGenre> tmdbGenres)
+	{
+		if (tmdbGenres == null)
+		{
+			return List.of();
+		}
+		return tmdbGenres.stream()
+			.map(TmdbGenre::name)
+			.flatMap(name -> ARCHIVE_GENRES_BY_TMDB_NAME.getOrDefault(name, List.of(name)).stream())
+			.distinct()
+			.toList();
 	}
 
 	private static int episodeRuntimeSeconds(List<Integer> episodeRunTime)

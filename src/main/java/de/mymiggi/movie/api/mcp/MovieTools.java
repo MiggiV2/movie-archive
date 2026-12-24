@@ -51,7 +51,8 @@ public class MovieTools
 
 	@Tool(name = "search_movies", description = "Search the movie archive by free text across the title. "
 		+ "Returns matching movies with id, title and year. Use it for recommendations (e.g. 'thriller') "
-		+ "or to count how many movies match a term (e.g. 'Star Wars'). Returns an empty list when nothing matches.")
+		+ "or to count how many movies match a term (e.g. 'Star Wars'). Returns an empty list when nothing matches. "
+		+ "To find out where a movie is on the shelf, call get_movie with its id: the 'block' field is the shelf location.")
 	public List<MoviePreview> searchMovies(
 		@ToolArg(description = "Free-text search query, e.g. 'thriller' or 'Star Wars'") String query)
 	{
@@ -82,7 +83,8 @@ public class MovieTools
 		return GetMoviesAction.enrichMovies(movies);
 	}
 
-	@Tool(name = "get_movie", description = "Get the full detail (metadata, tags, etc.) for a single movie by id.")
+	@Tool(name = "get_movie", description = "Get the full detail (metadata, tags, etc.) for a single movie by id. "
+		+ "The 'block' field is the shelf location, i.e. where the movie is on the shelf.")
 	public ToolResponse getMovie(
 		@ToolArg(description = "The movie id") long id)
 	{

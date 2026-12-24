@@ -91,6 +91,21 @@ class MovieToolsTest
 	}
 
 	@Test
+	void describesWhereToFindTheShelfLocation()
+	{
+		connect(userSecret).when()
+			.toolsList(page -> {
+				String searchDescription = page.findByName("search_movies").description();
+				assertTrue(searchDescription.contains("get_movie"));
+				assertTrue(searchDescription.contains("shelf location"));
+				String detailDescription = page.findByName("get_movie").description();
+				assertTrue(detailDescription.contains("'block'"));
+				assertTrue(detailDescription.contains("shelf location"));
+			})
+			.thenAssertResults();
+	}
+
+	@Test
 	void searchMoviesFindsByTitle()
 	{
 		connect(userSecret).when()
