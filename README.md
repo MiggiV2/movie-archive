@@ -71,6 +71,13 @@ fails and is logged.
 - TMDB genre names are normalized to the IMDb-style names used in the archive (`Science Fiction` → `Sci-Fi`, `Sci-Fi & Fantasy` → `Sci-Fi` + `Fantasy`, `Action & Adventure` → `Action` + `Adventure`, see `TmdbTitleMapper`); other names are stored unchanged.
 - If enrichment fails, the given IMDb id is still stored. Calling `update_movie` (or the update endpoint) again with the same IMDb id re-fetches the metadata.
 
+## Media types and shelf locations
+
+The form only offers fixed values (defined in `MovieTemplateExtensions`):
+
+- Type: `BD` or `4K BD`
+- Shelf: number then letter, `1A` to `4D`, or `Show-Room`
+
 ## Containers (production)
 
 ```

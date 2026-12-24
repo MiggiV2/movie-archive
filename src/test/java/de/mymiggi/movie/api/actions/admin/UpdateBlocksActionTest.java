@@ -27,7 +27,7 @@ class UpdateBlocksActionTest
 	}
 
 	@Test
-	void shouldGetBlockA2()
+	void shouldGetBlock2A()
 	{
 		// given
 		int index = 7;
@@ -36,11 +36,11 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("A2", block);
+		assertEquals("2A", block);
 	}
 
 	@Test
-	void shouldGetBlockA1()
+	void shouldGetBlock1A()
 	{
 		// given
 		int index = 3;
@@ -49,11 +49,11 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("A1", block);
+		assertEquals("1A", block);
 	}
 
 	@Test
-	void shouldGetBlockA4()
+	void shouldGetBlock4A()
 	{
 		// given
 		int index = 3 * 4 + 1;
@@ -62,11 +62,11 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("A4", block);
+		assertEquals("4A", block);
 	}
 
 	@Test
-	void shouldGetBlockB1()
+	void shouldGetBlock1B()
 	{
 		// given
 		int index = 4 * 4;
@@ -75,11 +75,11 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("B1", block);
+		assertEquals("1B", block);
 	}
 
 	@Test
-	void shouldGetBlockB4()
+	void shouldGetBlock4B()
 	{
 		// given
 		int index = 4 * 4 + 4 * 5 - 1;
@@ -88,11 +88,11 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("B4", block);
+		assertEquals("4B", block);
 	}
 
 	@Test
-	void shouldGetBlockC2()
+	void shouldGetBlock2C()
 	{
 		// given
 		int index = 4 * 4 + 4 * 5 + 7;
@@ -101,6 +101,6 @@ class UpdateBlocksActionTest
 		String block = action.getNewBlock(index);
 
 		// then
-		assertEquals("C2", block);
+		assertEquals("2C", block);
 	}
 }

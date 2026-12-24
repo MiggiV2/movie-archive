@@ -144,8 +144,8 @@ public interface AppMessages
 	@Message("Shelf / Block")
 	String formFieldBlock();
 
-	@Message("e.g. Block A1 · 5")
-	String formBlockPlaceholder();
+	@Message("Not shelved yet")
+	String formBlockNone();
 
 	@Message("Original name")
 	String formFieldOriginal();

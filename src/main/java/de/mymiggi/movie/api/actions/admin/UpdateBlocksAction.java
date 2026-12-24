@@ -81,7 +81,7 @@ public class UpdateBlocksAction
 
 			long multipleOfHeight = levelIndex - levelIndex % blockHeight;
 			long block = (multipleOfHeight / blockHeight) + 1;
-			return level + block;
+			return block + level;
 		}
 		return null;
 	}

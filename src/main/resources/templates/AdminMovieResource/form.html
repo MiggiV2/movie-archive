@@ -25,11 +25,20 @@
 
 			<div class="field col-6">
 				<label class="label" for="f-type">{msg:formFieldType} <span class="req">*</span></label>
-				<input class="input" id="f-type" name="type" required value="{movie.type ?: ''}" placeholder="Blu-ray · DVD · 4K UHD">
+				<select class="input" id="f-type" name="type" required>
+					{#for option in movie.typeOptions}
+					<option value="{option}"{#if option == movie.type} selected{/if}>{option}</option>
+					{/for}
+				</select>
 			</div>
 			<div class="field col-6">
 				<label class="label" for="f-block">{msg:formFieldBlock}</label>
-				<input class="input" id="f-block" name="block" value="{movie.block ?: ''}" placeholder="{msg:formBlockPlaceholder}">
+				<select class="input" id="f-block" name="block">
+					<option value="">{msg:formBlockNone}</option>
+					{#for option in movie.shelfOptions}
+					<option value="{option}"{#if option == movie.block} selected{/if}>{option}</option>
+					{/for}
+				</select>
 			</div>
 
 			<div class="field col-12">

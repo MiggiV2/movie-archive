@@ -105,9 +105,9 @@ public class MovieTools
 	@Transactional
 	public DetailedMovie createMovie(
 		@ToolArg(description = "Movie title") String title,
-		@ToolArg(description = "Media type, e.g. BD, DVD, 4K") String type,
+		@ToolArg(description = "Media type: BD or 4K BD") String type,
 		@ToolArg(description = "Release year") int year,
-		@ToolArg(description = "Shelf/block location", required = false) String block,
+		@ToolArg(description = "Shelf location: number then letter (1A to 4D), or Show-Room", required = false) String block,
 		@ToolArg(description = "Wikipedia URL", required = false) String wikiUrl,
 		@ToolArg(description = "Original (untranslated) title", required = false) String originalName,
 		@ToolArg(description = "IMDb id; leave empty to auto-detect", required = false) String externalId)
@@ -122,9 +122,9 @@ public class MovieTools
 	public DetailedMovie updateMovie(
 		@ToolArg(description = "The id of the movie to update") long id,
 		@ToolArg(description = "Movie title") String title,
-		@ToolArg(description = "Media type, e.g. BD, DVD, 4K") String type,
+		@ToolArg(description = "Media type: BD or 4K BD") String type,
 		@ToolArg(description = "Release year") int year,
-		@ToolArg(description = "Shelf/block location", required = false) String block,
+		@ToolArg(description = "Shelf location: number then letter (1A to 4D), or Show-Room", required = false) String block,
 		@ToolArg(description = "Wikipedia URL", required = false) String wikiUrl,
 		@ToolArg(description = "Original (untranslated) title", required = false) String originalName,
 		@ToolArg(description = "IMDb id", required = false) String externalId)
