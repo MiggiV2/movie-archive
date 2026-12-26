@@ -2,6 +2,7 @@ package de.mymiggi.movie.api.ui;
 
 import de.mymiggi.movie.api.entity.DetailedMovie;
 import de.mymiggi.movie.api.entity.MoviePreview;
+import de.mymiggi.movie.api.poster.PosterUrls;
 import io.quarkus.qute.TemplateExtension;
 
 import java.util.List;
@@ -52,28 +53,18 @@ public class MovieTemplateExtensions
 		return movie.getRuntime() / 60;
 	}
 
-	/** Grid thumbnail: a smaller, cropped IMDb variant (matches the Vue SPA), or the fallback. */
 	public static String posterThumb(MoviePreview movie)
 	{
-		return thumb(movie.getImage());
+		return hasImage(movie.getImage()) ? PosterUrls.local(movie.getId()) : DEFAULT_POSTER;
 	}
 
-	/**
-	 * Detail-view poster. The poster renders at most 320px wide, so we serve the same low-res
-	 * 380x562 IMDb variant as the grid thumbnail instead of the multi-MB original.
-	 */
 	public static String posterFull(DetailedMovie movie)
 	{
-		return thumb(movie.getImage());
+		return hasImage(movie.getImage()) ? PosterUrls.local(movie.getId()) : DEFAULT_POSTER;
 	}
 
-	private static String thumb(String image)
+	private static boolean hasImage(String image)
 	{
-		if (image == null || image.isBlank())
-		{
-			return DEFAULT_POSTER;
-		}
-		// IMDb image URLs accept inline resize/crop directives; request a 380x562 poster.
-		return image.replace("@._V1_.jpg", "@._V1_QL75_UX380_CR0,0,380,562_.jpg");
+		return image != null && !image.isBlank();
 	}
 }

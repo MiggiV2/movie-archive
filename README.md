@@ -71,6 +71,24 @@ fails and is logged.
 - TMDB genre names are normalized to the IMDb-style names used in the archive (`Science Fiction` → `Sci-Fi`, `Sci-Fi & Fantasy` → `Sci-Fi` + `Fantasy`, `Action & Adventure` → `Action` + `Adventure`, see `TmdbTitleMapper`); other names are stored unchanged.
 - If enrichment fails, the given IMDb id is still stored. Calling `update_movie` (or the update endpoint) again with the same IMDb id re-fetches the metadata.
 
+### Poster archive (S3)
+
+The database only stores the poster's source URL (IMDb or TMDB). To survive upstream removals,
+the image itself is archived in an S3 bucket and served from `/ui/movies/{id}/poster`:
+
+- Posters are archived when a movie is added or gets new metadata. A backfill on startup fetches
+  everything that is still missing, and a request for a missing poster archives it on the fly.
+- If the bucket is not configured or not reachable, the endpoint redirects to the source URL.
+- The endpoint requires a login like the rest of the UI. The IdP's user info is cached for about 6 minutes
+  (`quarkus.oidc.token-cache.*`), so a page full of posters does not call the IdP once per image.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `POSTER_S3_BUCKET` | _(empty)_ | Bucket name; empty disables the archive |
+| `POSTER_S3_ENDPOINT` | `http://localhost:3900` | S3 endpoint (path-style access) |
+| `POSTER_S3_REGION` | `garage` | S3 region |
+| `POSTER_S3_ACCESS_KEY` / `POSTER_S3_SECRET_KEY` | `unset` | Credentials with read and write access |
+
 ## Media types and shelf locations
 
 The form only offers fixed values (defined in `MovieTemplateExtensions`):

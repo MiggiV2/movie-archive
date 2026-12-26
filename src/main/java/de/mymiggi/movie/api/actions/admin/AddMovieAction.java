@@ -7,9 +7,11 @@ import de.mymiggi.movie.api.entity.DetailedMovie;
 import de.mymiggi.movie.api.entity.db.MovieEntity;
 import de.mymiggi.movie.api.entity.db.MovieMetaData;
 import de.mymiggi.movie.api.entity.metadata.Title;
+import de.mymiggi.movie.api.poster.PosterReferenced;
 import de.mymiggi.movie.api.service.MetaDataService;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import org.slf4j.Logger;
@@ -26,6 +28,9 @@ public class AddMovieAction extends AbstractAuditLogAction
 
 	@Inject
 	MetaDataService metaDataService;
+
+	@Inject
+	Event<PosterReferenced> posterReferenced;
 
 	public DetailedMovie run(DetailedMovie detailedMovie)
 	{
@@ -46,9 +51,18 @@ public class AddMovieAction extends AbstractAuditLogAction
 		{
 			movieMetaData.setMovieEntity(movieEntity);
 			movieMetaData.persist();
+			archivePoster(movieMetaData);
 		}
 		new SaveAuditLogAction().run(identity.getPrincipal().getName(), this, String.format("Added movie '%s'", movieEntity.name), movieEntity);
 		return new DetailedMovie(movieEntity, movieMetaData);
+	}
+
+	private void archivePoster(MovieMetaData metaData)
+	{
+		if (metaData.getPrimaryImage() != null)
+		{
+			posterReferenced.fireAsync(new PosterReferenced(metaData.getPrimaryImage()));
+		}
 	}
 
 	private static MovieMetaData placeholder(String externalId)
