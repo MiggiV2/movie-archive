@@ -33,7 +33,7 @@
 					 hx-get="/ui/movies/{movie.id}"
 					 hx-target="#modal-root"
 					 hx-swap="innerHTML">
-				<img class="poster" src="{movie.posterThumb}" alt="{movie.title}" loading="lazy">
+				<img class="poster" data-poster src="{movie.posterThumb}" alt="{movie.title}" loading="lazy">
 				<div class="meta">
 					<p class="title">{movie.title}</p>
 					<span class="year">{movie.year}</span>

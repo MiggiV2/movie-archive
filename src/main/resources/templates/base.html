@@ -12,6 +12,22 @@
 		// Apply saved theme before paint to avoid a flash.
 		(function(){ try { var t = localStorage.getItem('ma-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
 	</script>
+	<script>
+		// Must run before the body is parsed: cached posters can finish loading right away.
+		(function () {
+			var fallback = '/img/default-poster.webp';
+			function isPoster(el) { return el instanceof HTMLImageElement && el.hasAttribute('data-poster'); }
+			function onPosterLoad(e) { if (isPoster(e.target)) e.target.classList.add('loaded'); }
+			function onPosterError(e) {
+				var img = e.target;
+				if (!isPoster(img)) return;
+				if (img.getAttribute('src') === fallback) img.classList.add('loaded');
+				else img.setAttribute('src', fallback);
+			}
+			document.addEventListener('load', onPosterLoad, true);
+			document.addEventListener('error', onPosterError, true);
+		})();
+	</script>
 	<script src="/js/htmx.min.js"></script>
 </head>
 <body>

@@ -24,6 +24,7 @@
     --bg-elev: #fffdf8;
     --surface: #fffdf8;
     --surface-2: #f4ecda;
+    --skeleton-shine: #fffaf0;
     --border: #e7ddc9;
     --border-soft: #efe7d6;
     --text: #2a1c06;
@@ -58,6 +59,7 @@
     --bg-elev: #1f1710;
     --surface: #281f13;
     --surface-2: #322716;
+    --skeleton-shine: #4d3d25;
     --border: #4a3924;
     --border-soft: #3a2c1a;
     --text: #f4ecdd;
@@ -241,6 +243,12 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0; }
 .movie-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.88) 100%); }
 .movie-card .title { font-weight: 650; font-size: 1rem; letter-spacing: -.01em; line-height: 1.2; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 .movie-card .year { font-size: .82rem; opacity: .9; font-variant-numeric: tabular-nums; }
+
+/* ---- poster skeleton ---- */
+[data-poster] { opacity: 0; transition: opacity .35s ease; }
+[data-poster].loaded { opacity: 1; }
+:has(> [data-poster]:not(.loaded)) { background: linear-gradient(100deg, var(--surface-2) 35%, var(--skeleton-shine) 50%, var(--surface-2) 65%) 0 0 / 300% 100%; animation: ma-shimmer 1.6s linear infinite; }
+@keyframes ma-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ---- data table (audit / tokens) ---- */
 .table-card { overflow: hidden; }
