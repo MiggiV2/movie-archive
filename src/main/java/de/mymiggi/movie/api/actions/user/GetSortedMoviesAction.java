@@ -32,8 +32,9 @@ public class GetSortedMoviesAction
 
 	public List<MovieEntity> runByYear(int page, boolean desc, DefaultPage defaultPage)
 	{
-		PanacheQuery<MovieEntity> movieArchive = getQuery(desc, "year", "name");
-		return run(movieArchive, page, defaultPage);
+		Sort.Direction yearDirection = desc ? Sort.Direction.Descending : Sort.Direction.Ascending;
+		Sort byYearThenTitle = Sort.by("year", yearDirection).and("name", Sort.Direction.Ascending);
+		return run(MovieEntity.findAll(byYearThenTitle), page, defaultPage);
 	}
 
 	public List<MovieEntity> runByName(int page, boolean desc, DefaultPage defaultPage)
