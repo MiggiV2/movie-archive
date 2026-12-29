@@ -2,6 +2,12 @@ name: Test Quarkus Backend
 
 on:
   push:
+    paths-ignore:
+      - README.md
+      - renovate.json
+      - openspec/**
+      # Jib builds the image, so the Dockerfiles do not affect it
+      - src/main/docker/**
 
 jobs:
   build:
@@ -18,8 +24,5 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Run maven test
-        run: ./mvnw clean test -fae
-
-      - name: Run maven package
-        run: ./mvnw package -Dquarkus.container-image.push=false
+      - name: Run maven tests and package
+        run: ./mvnw clean package -Dquarkus.container-image.push=false

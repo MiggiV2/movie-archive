@@ -4,7 +4,17 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - README.md
+      - renovate.json
+      - openspec/**
+      # Jib builds the image, so the Dockerfiles do not affect it
+      - src/main/docker/**
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
