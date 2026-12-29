@@ -10,13 +10,13 @@ import static org.hamcrest.Matchers.endsWith;
 class RootResourceTest
 {
 	@Test
-	void root_redirects_to_ui_without_auth()
+	void root_redirects_to_browse_without_auth()
 	{
 		given()
 			.redirects().follow(false)
 			.when().get("/")
 			.then()
 				.statusCode(303)
-				.header("Location", endsWith("/ui"));
+				.header("Location", endsWith("/ui/movies"));
 	}
 }

@@ -10,8 +10,8 @@ import java.net.URI;
 public class RootResource
 {
 	@GET
-	public Response redirectToUi()
+	public Response redirectToBrowse()
 	{
-		return Response.seeOther(URI.create("/ui")).build();
+		return Response.seeOther(URI.create("/ui/movies")).build();
 	}
 }

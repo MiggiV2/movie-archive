@@ -51,8 +51,8 @@ public class MoviePageResource
 	@Produces(MediaType.TEXT_HTML)
 	public TemplateInstance list(
 		@QueryParam("page") @DefaultValue("0") int page,
-		@QueryParam("sort") @DefaultValue("name") String sort,
-		@QueryParam("desc") @DefaultValue("false") boolean desc)
+		@QueryParam("sort") @DefaultValue("year") String sort,
+		@QueryParam("desc") @DefaultValue("true") boolean desc)
 	{
 		List<MoviePreview> movies = "year".equals(sort)
 			? sortedMoviesAction.previewsByYear(page, desc, defaultPage)
@@ -69,7 +69,7 @@ public class MoviePageResource
 	public TemplateInstance search(@QueryParam("query") String query)
 	{
 		List<MoviePreview> movies = (query == null || query.isBlank())
-			? sortedMoviesAction.previewsByName(0, false, defaultPage)
+			? sortedMoviesAction.previewsByYear(0, true, defaultPage)
 			: searchAction.run(query);
 		return Templates.list$cards(movies, session.isAdmin());
 	}
