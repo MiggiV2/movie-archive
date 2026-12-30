@@ -75,6 +75,33 @@ class SearchActionTest
 	}
 
 	@Test
+	void testSearchPrefixMatchDoesNotHideTitlesContainingQuery()
+	{
+		List<String> titles = searchAction.run("Mat").stream().map(MoviePreview::getTitle).toList();
+
+		assertTrue(titles.contains("Matrix"), titles.toString());
+		assertTrue(titles.contains("The Matrix Resurrections"), titles.toString());
+	}
+
+	@Test
+	void testSearchRanksPrefixMatchFirst()
+	{
+		List<String> titles = searchAction.run("ice").stream().map(MoviePreview::getTitle).toList();
+
+		assertEquals("Ice Age 4 – Voll verschoben", titles.getFirst(), titles.toString());
+		assertTrue(titles.contains("Aline – The Voice of Love"), titles.toString());
+	}
+
+	@Test
+	void testSearchRanksWordStartBeforeInfix()
+	{
+		List<String> titles = searchAction.run("age").stream().map(MoviePreview::getTitle).toList();
+
+		assertTrue(titles.indexOf("Rock Of Ages") >= 0, titles.toString());
+		assertTrue(titles.indexOf("Rock Of Ages") < titles.indexOf("Arbitrage – Macht ist das beste Alibi"), titles.toString());
+	}
+
+	@Test
 	void testSearchNoMatch()
 	{
 		List<MoviePreview> results = searchAction.run("ThisMovieDoesNotExist12345");

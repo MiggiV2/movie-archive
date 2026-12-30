@@ -11,6 +11,11 @@ import java.util.List;
 @ApplicationScoped
 public class SearchAction
 {
+	private static final String CONTAINS_QUERY_BEST_MATCH_FIRST = """
+		name ILIKE ?1
+		ORDER BY CASE WHEN name ILIKE ?2 THEN 0 WHEN name ILIKE ?3 THEN 1 ELSE 2 END, name
+		""";
+
 	public List<MoviePreview> run(String query)
 	{
 		if (query == null || query.isBlank())
@@ -22,13 +27,8 @@ public class SearchAction
 
 	private List<MovieEntity> search(String query)
 	{
-		String sqlQuery = "name ILIKE ?1 ORDER BY name";
-		List<MovieEntity> results = MovieEntity.find(sqlQuery, query + "%").list();
-		if (!results.isEmpty())
-		{
-			return results;
-		}
-		results = MovieEntity.find(sqlQuery, "%" + query + "%").list();
+		List<MovieEntity> results = MovieEntity.find(CONTAINS_QUERY_BEST_MATCH_FIRST,
+			"%" + query + "%", query + "%", "% " + query + "%").list();
 		if (!results.isEmpty())
 		{
 			return results;
